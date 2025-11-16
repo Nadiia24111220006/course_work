@@ -3,8 +3,8 @@ package com.mobilecompany.model;
 import java.io.Serializable;
 
 public class BaseTariff extends Tariff implements Serializable {
-    private boolean roamingIncluded;
-    private boolean socialNetworksFree;
+    private final boolean roamingIncluded;
+    private final boolean socialNetworksFree;
 
     public BaseTariff(String id, String name, double monthlyPrice, int includedMinutes,
                       int includedSms, double includedInternetGB,

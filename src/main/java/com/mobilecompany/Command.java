@@ -1,4 +1,4 @@
-package com.mobilecompany.command;
+package com.mobilecompany;
 
 /**
  * Інтерфейс команди для реалізації патерну "Команда"

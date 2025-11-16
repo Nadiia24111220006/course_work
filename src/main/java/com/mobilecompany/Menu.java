@@ -1,6 +1,6 @@
-package com.mobilecompany.command;
+package com.mobilecompany;
 
-import com.mobilecompany.command.impl.*;
+import com.mobilecompany.impl.*;
 import com.mobilecompany.repository.TariffRepository;
 import com.mobilecompany.repository.ClientRepository;
 import com.mobilecompany.util.FileManager;
@@ -85,9 +85,7 @@ public class Menu {
         System.out.println("help - показати довідку");
         System.out.println("exit - вийти з програми");
 
-        commands.forEach((key, command) -> {
-            System.out.printf("%-15s - %s%n", key, command.getDescription());
-        });
+        commands.forEach((key, command) -> System.out.printf("%-15s - %s%n", key, command.getDescription()));
     }
 
     private void exit() {

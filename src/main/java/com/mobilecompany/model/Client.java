@@ -7,12 +7,12 @@ import java.io.Serializable;
 
 public class Client implements Serializable {
 
-    private String id;
-    private String name;
-    private String phoneNumber;
-    private String email;
+    private final String id;
+    private final String name;
+    private final String phoneNumber;
+    private final String email;
     private Tariff tariff;
-    private LocalDate registrationDate;
+    private final LocalDate registrationDate;
 
     public Client(String name, String phoneNumber, String email, Tariff tariff) {
         this.id = UUID.randomUUID().toString();

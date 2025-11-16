@@ -3,9 +3,9 @@ package com.mobilecompany.model;
 import java.io.Serializable;
 
 public class PremiumTariff extends Tariff implements Serializable {
-    private boolean internationalCalls;
-    private boolean entertainmentPack;
-    private boolean prioritySupport;
+    private final boolean internationalCalls;
+    private final boolean entertainmentPack;
+    private final boolean prioritySupport;
 
     public PremiumTariff(String id, String name, double monthlyPrice, int includedMinutes,
                          int includedSms, double includedInternetGB,

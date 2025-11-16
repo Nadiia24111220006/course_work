@@ -3,9 +3,9 @@ package com.mobilecompany.model;
 import java.io.Serializable;
 
 public class BusinessTariff extends Tariff implements Serializable {
-    private boolean corporateServices;
-    private boolean conferenceCalls;
-    private boolean dedicatedManager;
+    private final boolean corporateServices;
+    private final boolean conferenceCalls;
+    private final boolean dedicatedManager;
 
     public BusinessTariff(String id, String name, double monthlyPrice, int includedMinutes,
                           int includedSms, double includedInternetGB,

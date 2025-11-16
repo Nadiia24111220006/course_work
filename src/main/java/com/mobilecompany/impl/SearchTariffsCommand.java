@@ -1,11 +1,12 @@
-package com.mobilecompany.command.impl;
+package com.mobilecompany.impl;
 
-import com.mobilecompany.command.Command;
+import com.mobilecompany.Command;
 import com.mobilecompany.model.Tariff;
 import com.mobilecompany.repository.TariffRepository;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import java.util.stream.Collectors;
 
 public class SearchTariffsCommand implements Command {
     private final TariffRepository tariffRepository;
@@ -27,10 +28,13 @@ public class SearchTariffsCommand implements Command {
             System.out.print("Максимальна ціна (грн): ");
             double maxPrice = Double.parseDouble(scanner.nextLine());
 
-            List<Tariff> foundTariffs = tariffRepository.findAll().stream()
-                    .filter(tariff -> tariff.getMonthlyPrice() >= minPrice &&
-                            tariff.getMonthlyPrice() <= maxPrice)
-                    .collect(Collectors.toList());
+            List<Tariff> foundTariffs = new ArrayList<>();
+            for (Tariff tariff1 : tariffRepository.findAll()) {
+                if (tariff1.getMonthlyPrice() >= minPrice &&
+                        tariff1.getMonthlyPrice() <= maxPrice) {
+                    foundTariffs.add(tariff1);
+                }
+            }
 
             if (foundTariffs.isEmpty()) {
                 System.out.println("Тарифи не знайдено у вказаному діапазоні цін");

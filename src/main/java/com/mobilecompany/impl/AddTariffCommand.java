@@ -1,6 +1,6 @@
-package com.mobilecompany.command.impl;
+package com.mobilecompany.impl;
 
-import com.mobilecompany.command.Command;
+import com.mobilecompany.Command;
 import com.mobilecompany.model.*;
 import com.mobilecompany.repository.TariffRepository;
 import java.util.Scanner;

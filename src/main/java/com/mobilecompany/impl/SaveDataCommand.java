@@ -1,6 +1,6 @@
-package com.mobilecompany.command.impl;
+package com.mobilecompany.impl;
 
-import com.mobilecompany.command.Command;
+import com.mobilecompany.Command;
 import com.mobilecompany.util.FileManager;
 import com.mobilecompany.repository.TariffRepository;
 import com.mobilecompany.repository.ClientRepository;

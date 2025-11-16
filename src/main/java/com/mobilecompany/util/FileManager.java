@@ -31,21 +31,16 @@ public class FileManager {
             @SuppressWarnings("unchecked")
             List<Client> clients = (List<Client>) ois.readObject();
 
-            int addedTariffs = 0;
-            int addedClients = 0;
-
             for (Tariff tariff : tariffs) {
                 // Перевіряємо, чи такий тариф вже існує
                 if (!tariffRepo.exists(tariff.getId())) {
                     tariffRepo.save(tariff);
-                    addedTariffs++;
                 }
             }
             for (Client client : clients) {
                 // Перевіряємо, чи такий клієнт вже існує
                 if (!clientRepo.exists(client.getId())) {
                     clientRepo.save(client);
-                    addedClients++;
                 }
             }
 

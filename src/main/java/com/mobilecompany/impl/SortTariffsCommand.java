@@ -1,11 +1,10 @@
-package com.mobilecompany.command.impl;
+package com.mobilecompany.impl;
 
-import com.mobilecompany.command.Command;
+import com.mobilecompany.Command;
 import com.mobilecompany.model.Tariff;
 import com.mobilecompany.repository.TariffRepository;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class SortTariffsCommand implements Command {
     private final TariffRepository tariffRepository;
@@ -20,7 +19,7 @@ public class SortTariffsCommand implements Command {
 
         List<Tariff> sortedTariffs = tariffRepository.findAll().stream()
                 .sorted(Comparator.comparingDouble(Tariff::getMonthlyPrice))
-                .collect(Collectors.toList());
+                .toList();
 
         if (sortedTariffs.isEmpty()) {
             System.out.println("Тарифи відсутні");

@@ -22,7 +22,14 @@ public class ClientRepository {
     }
 
     public boolean delete(String id) {
-        return clients.remove(id) != null;
+        Client clientToRemove = clients.get(id);
+        if (clientToRemove != null) {
+            if (clientToRemove.getTariff() != null) {
+                clientToRemove.getTariff().removeClient();
+            }
+            return clients.remove(id) != null;
+        }
+        return false;
     }
 
     public List<Client> findByTariff(String tariffId) {
@@ -35,11 +42,11 @@ public class ClientRepository {
         return result;
     }
 
-    public int count() {
-        return clients.size();
-    }
-
     public boolean exists(String id) {
         return clients.containsKey(id);
+    }
+
+    public int count() {
+        return clients.size();
     }
 }

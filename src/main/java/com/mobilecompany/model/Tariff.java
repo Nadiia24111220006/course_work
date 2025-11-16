@@ -3,13 +3,13 @@ package com.mobilecompany.model;
 import java.io.Serializable;
 
 public abstract class Tariff implements Serializable {
-    private String id;
+    private final String id;
     private String name;
     private double monthlyPrice;
     private int clientCount;
-    private int includedMinutes;
-    private int includedSms;
-    private double includedInternetGB;
+    private final int includedMinutes;
+    private final int includedSms;
+    private final double includedInternetGB;
 
     public Tariff(String id, String name, double monthlyPrice, int includedMinutes,
                   int includedSms, double includedInternetGB) {
@@ -22,6 +22,10 @@ public abstract class Tariff implements Serializable {
         this.clientCount = 0;
     }
 
+    public double calculateMonthlyRevenue() {
+        return monthlyPrice * clientCount; // Формула
+    }
+
     public void addClient() {
         this.clientCount++;
     }
@@ -32,7 +36,6 @@ public abstract class Tariff implements Serializable {
         }
     }
 
-    // Гетери та сетери
     public String getId() { return id; }
     public String getName() { return name; }
     public double getMonthlyPrice() { return monthlyPrice; }
@@ -41,13 +44,11 @@ public abstract class Tariff implements Serializable {
     public int getIncludedSms() { return includedSms; }
     public double getIncludedInternetGB() { return includedInternetGB; }
 
-
     public void setName(String name) { this.name = name; }
     public void setMonthlyPrice(double monthlyPrice) { this.monthlyPrice = monthlyPrice; }
 
     @Override
     public String toString() {
-        return String.format("Тариф '%s' (%.2f грн/міс) - %d клієнтів",
-                name, monthlyPrice, clientCount);
+        return String.format("Тариф '%s' (%.2f грн/міс) - %d клієнтів", name, monthlyPrice, clientCount);
     }
 }
