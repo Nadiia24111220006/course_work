@@ -3,60 +3,47 @@ package com.mobilecompany.repository;
 import com.mobilecompany.model.BaseTariff;
 import com.mobilecompany.model.Client;
 import com.mobilecompany.model.Tariff;
+import com.mobilecompany.util.DatabaseHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import java.util.List;
+import java.sql.Connection;
+import java.sql.Statement;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClientRepositoryTest {
 
-    private ClientRepository repository;
-    private Tariff tariffA;
-    private Client client1;
+    private ClientRepository clientRepository;
+    private TariffRepository tariffRepository;
+    private Client testClient;
 
     @BeforeEach
-    void setUp() {
-        repository = new ClientRepository();
-        tariffA = new BaseTariff("TA", "Тариф A", 100.0, 0, 0, 0, false, false);
+    void setUp() throws Exception {
+        tariffRepository = new TariffRepository();
+        clientRepository = new ClientRepository(tariffRepository);
 
-        client1 = new Client("Іван", "0501112233", "ivan@example.com", tariffA);
-        Client client2 = new Client("Петро", "0504445566", "petro@example.com", null);
+        try (Connection conn = DatabaseHandler.getConnection();
+             Statement stmt = conn.createStatement()) {
+            stmt.execute("DELETE FROM clients");
+            stmt.execute("DELETE FROM tariffs");
+        }
 
-        repository.save(client1);
-        repository.save(client2);
+        Tariff tariff = new BaseTariff("TA", "Тариф A", 100.0, 0, 0, 0, false, false);
+        tariffRepository.save(tariff);
+
+        testClient = new Client("Іван", "0501112233", "ivan@example.com", tariff);
+        clientRepository.save(testClient);
     }
 
     @Test
-    void testSaveAndFindById() {
-        Client found = repository.findById(client1.getId());
-        assertNotNull(found);
-    }
-
-    @Test
-    void testFindAll() {
-        assertEquals(2, repository.findAll().size());
-    }
-
-    @Test
-    void testFindByTariff() {
-        List<Client> clientsWithTariffA = repository.findByTariff("TA");
-        assertEquals(1, clientsWithTariffA.size());
-
-        List<Client> clientsWithTariffB = repository.findByTariff("TB");
-        assertTrue(clientsWithTariffB.isEmpty());
+    void testSaveAndFindAll() {
+        assertEquals(1, clientRepository.findAll().size());
+        Client found = clientRepository.findAll().get(0);
+        assertEquals("Іван", found.getName());
     }
 
     @Test
     void testDelete() {
-
-        assertTrue(repository.delete(client1.getId()));
-        assertNull(repository.findById(client1.getId()));
-        assertEquals(0, tariffA.getClientCount());
-    }
-
-    @Test
-    void testExistsAndCount() {
-        assertTrue(repository.exists(client1.getId()));
-        assertEquals(2, repository.count());
+        assertTrue(clientRepository.delete(testClient.getId()));
+        assertEquals(0, clientRepository.findAll().size());
     }
 }

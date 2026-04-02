@@ -1,52 +1,65 @@
 package com.mobilecompany.repository;
 
 import com.mobilecompany.model.Client;
+import com.mobilecompany.model.Tariff;
+import com.mobilecompany.util.DatabaseHandler;
+import java.sql.*;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class ClientRepository {
-    private final Map<String, Client> clients = new HashMap<>();
+    private final TariffRepository tariffRepository;
 
-    public void save(Client client) {
-        clients.put(client.getId(), client);
+    public ClientRepository(TariffRepository tariffRepository) {
+        this.tariffRepository = tariffRepository;
     }
 
-    public Client findById(String id) {
-        return clients.get(id);
+    public void save(Client client) {
+        String sql = "MERGE INTO clients AS target " +
+                "USING (SELECT ? AS id) AS source ON (target.id = source.id) " +
+                "WHEN MATCHED THEN UPDATE SET tariff_id = ? " +
+                "WHEN NOT MATCHED THEN INSERT (id, name, phone, email, tariff_id, registration_date) " +
+                "VALUES (?, ?, ?, ?, ?, ?);";
+
+        try (Connection conn = DatabaseHandler.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, client.getId());
+            pstmt.setString(2, client.getTariff() != null ? client.getTariff().getId() : null);
+
+            pstmt.setString(3, client.getId());
+            pstmt.setString(4, client.getName());
+            pstmt.setString(5, client.getPhoneNumber());
+            pstmt.setString(6, client.getEmail());
+            pstmt.setString(7, client.getTariff() != null ? client.getTariff().getId() : null);
+            pstmt.setDate(8, Date.valueOf(client.getRegistrationDate()));
+
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            System.err.println("Помилка збереження клієнта: " + e.getMessage());
+        }
     }
 
     public List<Client> findAll() {
-        return new ArrayList<>(clients.values());
+        List<Client> clients = new ArrayList<>();
+        String sql = "SELECT * FROM clients";
+        try (Connection conn = DatabaseHandler.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                Tariff t = tariffRepository.findById(rs.getString("tariff_id"));
+                clients.add(new Client(rs.getString("name"), rs.getString("phone"), rs.getString("email"), t));
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return clients;
     }
 
     public boolean delete(String id) {
-        Client clientToRemove = clients.get(id);
-        if (clientToRemove != null) {
-            if (clientToRemove.getTariff() != null) {
-                clientToRemove.getTariff().removeClient();
-            }
-            return clients.remove(id) != null;
-        }
-        return false;
-    }
-
-    public List<Client> findByTariff(String tariffId) {
-        List<Client> result = new ArrayList<>();
-        for (Client client : clients.values()) {
-            if (client.getTariff() != null && client.getTariff().getId().equals(tariffId)) {
-                result.add(client);
-            }
-        }
-        return result;
-    }
-
-    public boolean exists(String id) {
-        return clients.containsKey(id);
-    }
-
-    public int count() {
-        return clients.size();
+        String sql = "DELETE FROM clients WHERE id = ?";
+        try (Connection conn = DatabaseHandler.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, id);
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) { return false; }
     }
 }
