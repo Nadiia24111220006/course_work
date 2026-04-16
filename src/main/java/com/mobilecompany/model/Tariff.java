@@ -7,9 +7,9 @@ public abstract class Tariff implements Serializable {
     private String name;
     private double monthlyPrice;
     private int clientCount;
-    private final int includedMinutes;
-    private final int includedSms;
-    private final double includedInternetGB;
+    private int includedMinutes;
+    private int includedSms;
+    private double includedInternetGB;
 
     public Tariff(String id, String name, double monthlyPrice, int includedMinutes,
                   int includedSms, double includedInternetGB) {
@@ -46,6 +46,17 @@ public abstract class Tariff implements Serializable {
 
     public void setName(String name) { this.name = name; }
     public void setMonthlyPrice(double monthlyPrice) { this.monthlyPrice = monthlyPrice; }
+
+    public void setIncludedSms(int includedSms) {
+        this.includedSms = includedSms;
+    }
+    public void setIncludedMinutes(int minutes) {
+        this.includedMinutes = minutes;
+    }
+
+    public void setIncludedInternetGB(double internet) {
+        this.includedInternetGB = internet;
+    }
 
     @Override
     public String toString() {

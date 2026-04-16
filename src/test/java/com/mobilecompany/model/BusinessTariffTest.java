@@ -9,12 +9,10 @@ class BusinessTariffTest {
     void testBusinessTariffProperties() {
         BusinessTariff tariff = new BusinessTariff("T_Bus", "Business", 300.0, 300, 30, 3.0, true, false, true);
 
-        // Перевірка специфічних властивостей (різні значення true/false для покриття)
         assertTrue(tariff.hasCorporateServices());
         assertFalse(tariff.hasConferenceCalls());
         assertTrue(tariff.hasDedicatedManager());
 
-        // Перевірка toString
         assertTrue(tariff.toString().contains("Бізнес"));
     }
 }

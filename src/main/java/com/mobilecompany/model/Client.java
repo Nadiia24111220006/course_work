@@ -22,7 +22,7 @@ public class Client implements Serializable {
         this.tariff = tariff;
         this.registrationDate = LocalDate.now();
 
-        // Додаємо клієнта до тарифу
+        // додаємо клієнта до тарифу
         if (tariff != null) {
             tariff.addClient();
         }
@@ -38,7 +38,6 @@ public class Client implements Serializable {
         }
     }
 
-    // Гетери
     public String getId() { return id; }
     public String getName() { return name; }
     public String getPhoneNumber() { return phoneNumber; }

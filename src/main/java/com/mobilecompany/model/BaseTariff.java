@@ -14,7 +14,6 @@ public class BaseTariff extends Tariff implements Serializable {
         this.socialNetworksFree = socialNetworksFree;
     }
 
-    // Гетери та сетери
     public boolean isRoamingIncluded() { return roamingIncluded; }
     public boolean isSocialNetworksFree() { return socialNetworksFree; }
 

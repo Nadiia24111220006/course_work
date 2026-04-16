@@ -16,10 +16,10 @@ class TariffRepositoryTest {
     @BeforeEach
     void setUp() throws Exception {
         repository = new TariffRepository();
-        // Очищаємо таблиці перед кожним тестом, щоб вони не заважали один одному
+
         try (Connection conn = DatabaseHandler.getConnection();
              Statement stmt = conn.createStatement()) {
-            stmt.execute("DELETE FROM clients"); // Клієнти перші через Foreign Key
+            stmt.execute("DELETE FROM clients");
             stmt.execute("DELETE FROM tariffs");
         }
 
@@ -46,14 +46,11 @@ class TariffRepositoryTest {
     }
     @Test
     void testUpdateTariff() {
-        // Зберігаємо початковий
         Tariff t = new BaseTariff("UPDATE-ID", "Old Name", 100.0, 0, 0, 0, false, false);
         repository.save(t);
 
-        // Оновлюємо
-        boolean result = repository.update("UPDATE-ID", "New Super Name", 199.99);
+        boolean result = repository.update("UPDATE-ID", "New Super Name", 199.99, 500, 20.5, 50);
 
-        // Перевіряємо
         assertTrue(result);
         Tariff updated = repository.findById("UPDATE-ID");
         assertEquals("New Super Name", updated.getName());

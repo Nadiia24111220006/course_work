@@ -31,17 +31,17 @@ public class TariffRepository {
             pstmt.setInt(10, tariff.getIncludedMinutes());
             pstmt.setInt(11, tariff.getIncludedSms());
             pstmt.setDouble(12, tariff.getIncludedInternetGB());
+
             pstmt.setString(13, tariff.getClass().getSimpleName());
 
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            System.err.println("Помилка збереження тарифу: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     public List<Tariff> findAll() {
         List<Tariff> tariffs = new ArrayList<>();
-        // Отримуємо тарифи та рахуємо кількість клієнтів для кожного через підзапит
         String sql = "SELECT t.*, (SELECT COUNT(*) FROM clients WHERE tariff_id = t.id) as client_count FROM tariffs t";
 
         try (Connection conn = DatabaseHandler.getConnection();
@@ -54,31 +54,43 @@ public class TariffRepository {
                 for (int i = 0; i < count; i++) t.addClient();
                 tariffs.add(t);
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        } catch (SQLException e) { e.printStackTrace(); }
         return tariffs;
     }
 
-    public Tariff findById(String id) {
-        if (id == null) return null;
-        String sql = "SELECT * FROM tariffs WHERE id = ?";
+    public boolean update(String id, String name, double price, int minutes, double internet, int sms) {
+
+        String sql = "UPDATE tariffs SET name = ?, price = ?, minutes = ?, internet = ?, sms = ? WHERE id = ?";
+
         try (Connection conn = DatabaseHandler.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, id);
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) return mapRowToTariff(rs);
-            }
-        } catch (SQLException e) { e.printStackTrace(); }
-        return null;
+
+            pstmt.setString(1, name);
+            pstmt.setDouble(2, price);
+            pstmt.setInt(3, minutes);
+            pstmt.setDouble(4, internet);
+            pstmt.setInt(5, sms);
+            pstmt.setString(6, id.trim());
+
+            int rowsAffected = pstmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public boolean delete(String id) {
-        String sql = "DELETE FROM tariffs WHERE id = ?";
-        try (Connection conn = DatabaseHandler.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, id);
-            return pstmt.executeUpdate() > 0;
+        try (Connection conn = DatabaseHandler.getConnection()) {
+            String sql1 = "DELETE FROM clients WHERE tariff_id = ?";
+            String sql2 = "DELETE FROM tariffs WHERE id = ?";
+            try (PreparedStatement p1 = conn.prepareStatement(sql1);
+                 PreparedStatement p2 = conn.prepareStatement(sql2)) {
+                p1.setString(1, id);
+                p1.executeUpdate();
+                p2.setString(1, id);
+                return p2.executeUpdate() > 0;
+            }
         } catch (SQLException e) { return false; }
     }
 
@@ -91,28 +103,20 @@ public class TariffRepository {
         int sms = rs.getInt("sms");
         double gb = rs.getDouble("internet");
 
-        return switch (type) {
-            case "PremiumTariff" -> new PremiumTariff(id, name, price, min, sms, gb, true, true, true);
-            case "BusinessTariff" -> new BusinessTariff(id, name, price, min, sms, gb, true, true, true);
-            default -> new BaseTariff(id, name, price, min, sms, gb, false, false);
-        };
+        if (type.contains("Premium")) return new PremiumTariff(id, name, price, min, sms, gb, true, true, true);
+        if (type.contains("Business")) return new BusinessTariff(id, name, price, min, sms, gb, true, true, true);
+        return new BaseTariff(id, name, price, min, sms, gb, false, true);
     }
-    public boolean update(String id, String newName, double newPrice) {
-        String sql = "UPDATE tariffs SET name = ?, price = ? WHERE id = ?";
 
+    public Tariff findById(String id) {
+        String sql = "SELECT * FROM tariffs WHERE id = ?";
         try (Connection conn = DatabaseHandler.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, newName);
-            pstmt.setDouble(2, newPrice);
-            pstmt.setString(3, id);
-
-            int affectedRows = pstmt.executeUpdate();
-            return affectedRows > 0;
-        } catch (SQLException e) {
-            System.err.println("Помилка оновлення тарифу: " + e.getMessage());
-            return false;
-        }
+            pstmt.setString(1, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return mapRowToTariff(rs);
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return null;
     }
-    public boolean exists(String id) { return findById(id) != null; }
 }

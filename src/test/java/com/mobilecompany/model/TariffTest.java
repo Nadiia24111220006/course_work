@@ -12,12 +12,10 @@ class TariffTest {
         assertEquals(0, tariff.getClientCount());
         assertEquals(0.0, tariff.calculateMonthlyRevenue());
 
-        // Додавання клієнтів
         tariff.addClient();
         assertEquals(1, tariff.getClientCount());
         assertEquals(50.0, tariff.calculateMonthlyRevenue()); // 1 * 50.0
 
-        // Видалення клієнтів
         tariff.removeClient();
         assertEquals(0, tariff.getClientCount());
         tariff.removeClient();
